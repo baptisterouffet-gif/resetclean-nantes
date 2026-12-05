@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="fr" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ResetClean Pro | Espace Admin & Dispatch Nantes Métropole</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            dark: '#09090b',
+                            card: '#121216',
+                            surface: '#18181f',
+                            border: '#272732',
+                            yellow: '#facc15',
+                            purple: '#a855f7',
+                            emerald: '#10b981',
+                            danger: '#ef4444'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Space Grotesk', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Custom scrollbar for dark UI */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #09090b; }
+        ::-webkit-scrollbar-thumb { background: #272732; border-radius: 999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #3f3f4e; }
+        @keyframes pulseBorder {
+            0%, 100% { border-color: rgba(250, 204, 21, 0.7); box-shadow: 0 0 18px rgba(250, 204, 21, 0.18); }
+            50% { border-color: rgba(168, 85, 247, 0.8); box-shadow: 0 0 22px rgba(168, 85, 247, 0.25); }
+        }
+        .urgent-pulse {
+            animation: pulseBorder 2.5s infinite;
+        }
+    </style>
+</head>
+<body class="bg-brand-dark text-slate-100 font-sans antialiased min-h-screen flex flex-col selection:bg-brand-yellow selection:text-black">
+
+    <!-- Top Bar Admin -->
+    <header class="sticky top-0 z-40 bg-brand-card/90 backdrop-blur-md border-b border-brand-border">
+        <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-brand-yellow text-brand-dark flex items-center justify-center font-black text-xl shadow-lg">
+                    <i class="fa-solid fa-bolt-lightning"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="font-display font-extrabold text-lg sm:text-xl tracking-tight text-white">RESET<span class="text-brand-yellow">CLEAN</span></span>
+                        <span class="px-2 py-0.5 rounded-md bg-brand-purple/20 border border-brand-purple/40 text-brand-purple text-[10px] font-black uppercase tracking-wider">PRO ADMIN</span>
+                    </div>
+                    <p class="text-[11px] text-slate-400 hidden sm:block">Dispatch & Planning • Nantes Métropole • Ligne : 07 49 91 77 79</p>
+                </div>
+            </div>
+
+            <!-- Actions Globales -->
+            <div class="flex items-center gap-2.5 sm:gap-3">
+                <div class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-bold">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                    <span>Brigade Dispo (Nantes)</span>
+                </div>
+                <button type="button" onclick="openNewBookingModal()" class="bg-brand-yellow hover:bg-yellow-300 text-brand-dark font-black text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-lg transition-all flex items-center gap-2 cursor-pointer">
+                    <i class="fa-solid fa-plus"></i>
+                    <span>Nouvelle Réservation</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Dashboard Container -->
+    <main class="max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8 flex-1">
+
+        <!-- 1. KPIs / Indicateurs Clés -->
+        <section aria-label="Indicateurs clés de performance" class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-brand-card border border-brand-border p-4 sm:p-5 rounded-2xl">
+                <div class="flex items-center justify-between text-slate-400 text-xs font-semibold mb-2">
+                    <span>CA Estimé (Week-end)</span>
+                    <div class="w-8 h-8 rounded-lg bg-brand-yellow/15 text-brand-yellow flex items-center justify-center">
+                        <i class="fa-solid fa-euro-sign"></i>
+                    </div>
+                </div>
+                <div id="kpi-ca" class="font-display text-2xl sm:text-3xl font-extrabold text-white">0 €</div>
+                <p class="text-[11px] text-emerald-400 mt-1 font-medium"><i class="fa-solid fa-arrow-trend-up mr-1"></i>Inclut majorations urgence</p>
+            </div>
+
+            <div class="bg-brand-card border border-brand-border p-4 sm:p-5 rounded-2xl">
+                <div class="flex items-center justify-between text-slate-400 text-xs font-semibold mb-2">
+                    <span>Urgences en Attente</span>
+                    <div class="w-8 h-8 rounded-lg bg-red-500/15 text-red-400 flex items-center justify-center">
+                        <i class="fa-solid fa-fire"></i>
+                    </div>
+                </div>
+                <div id="kpi-urgent" class="font-display text-2xl sm:text-3xl font-extrabold text-brand-yellow">0</div>
+                <p class="text-[11px] text-slate-400 mt-1">Commando &lt; 2h & SOS 3-5h</p>
+            </div>
+
+            <div class="bg-brand-card border border-brand-border p-4 sm:p-5 rounded-2xl">
+                <div class="flex items-center justify-between text-slate-400 text-xs font-semibold mb-2">
+                    <span>Missions Validées</span>
+                    <div class="w-8 h-8 rounded-lg bg-emerald-500/15 text-emerald-400 flex items-center justify-center">
+                        <i class="fa-solid fa-calendar-check"></i>
+                    </div>
+                </div>
+                <div id="kpi-confirmed" class="font-display text-2xl sm:text-3xl font-extrabold text-emerald-400">0</div>
+                <p class="text-[11px] text-slate-400 mt-1">Confirmées, en cours ou finies</p>
+            </div>
+
+            <div class="bg-brand-card border border-brand-border p-4 sm:p-5 rounded-2xl">
+                <div class="flex items-center justify-between text-slate-400 text-xs font-semibold mb-2">
+                    <span>Panier Moyen</span>
+                    <div class="w-8 h-8 rounded-lg bg-brand-purple/15 text-brand-purple flex items-center justify-center">
+                        <i class="fa-solid fa-chart-pie"></i>
+                    </div>
+                </div>
+                <div id="kpi-avg" class="font-display text-2xl sm:text-3xl font-extrabold text-white">0 €</div>
+                <p class="text-[11px] text-slate-400 mt-1">Par intervention Nantes Métropole</p>
+            </div>
+        </section>
+
+        <!-- 2. Bannière Alertes Urgence en Temps Réel -->
+        <section id="urgent-alerts-section" class="space-y-3">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-3 h-3 rounded-full bg-red-500 animate-ping"></span>
+                    <h2 class="font-display text-lg sm:text-xl font-extrabold text-white">Alertes Urgence & Devis à Valider</h2>
+                    <span id="urgent-badge-count" class="px-2.5 py-0.5 rounded-full bg-red-500/20 text-red-400 border border-red-500/40 text-xs font-black">0</span>
+                </div>
+                <span class="text-xs text-slate-400 hidden sm:inline">Réponse rapide recommandée (&lt; 10 min)</span>
+            </div>
+
+            <div id="urgent-alerts-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                <!-- Injecté dynamiquement par JS -->
+            </div>
+        </section>
+
+        <!-- 3. Barre de Filtres & Contrôles du Planning -->
+        <section class="bg-brand-card border border-brand-border rounded-3xl p-4 sm:p-6 space-y-6">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-brand-border">
+                <!-- Sélecteur de Vue (Semaine / Liste / Mois) -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <div class="bg-brand-dark p-1 rounded-xl border border-brand-border inline-flex">
+                        <button type="button" onclick="switchView('week')" id="btn-view-week" class="view-tab px-3.5 py-1.5 rounded-lg bg-brand-yellow text-brand-dark font-extrabold text-xs sm:text-sm transition-all cursor-pointer">
+                            <i class="fa-solid fa-calendar-week mr-1.5"></i>Planning Semaine
+                        </button>
+                        <button type="button" onclick="switchView('month')" id="btn-view-month" class="view-tab px-3.5 py-1.5 rounded-lg text-slate-400 hover:text-white font-bold text-xs sm:text-sm transition-all cursor-pointer">
+                            <i class="fa-solid fa-calendar-days mr-1.5"></i>Vue Mois
+                        </button>
+                        <button type="button" onclick="switchView('list')" id="btn-view-list" class="view-tab px-3.5 py-1.5 rounded-lg text-slate-400 hover:text-white font-bold text-xs sm:text-sm transition-all cursor-pointer">
+                            <i class="fa-solid fa-list-check mr-1.5"></i>Tous les Devis
+                        </button>
+                    </div>
+
+                    <!-- Navigation Date -->
+                    <div class="flex items-center gap-1.5 bg-brand-dark px-3 py-1.5 rounded-xl border border-brand-border text-xs font-bold text-slate-200">
+                        <button type="button" onclick="shiftPeriod(-1)" aria-label="Période précédente" class="p-1 hover:text-brand-yellow cursor-pointer"><i class="fa-solid fa-chevron-left"></i></button>
+                        <span id="current-period-label" class="px-2 min-w-[155px] text-center">Semaine du 30 Nov - 6 Déc</span>
+                        <button type="button" onclick="shiftPeriod(1)" aria-label="Période suivante" class="p-1 hover:text-brand-yellow cursor-pointer"><i class="fa-solid fa-chevron-right"></i></button>
+                    </div>
+                </div>
+
+                <!-- Filtres Statut & Urgence -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <select id="filter-urgency" onchange="renderAll()" aria-label="Filtrer par urgence" class="bg-brand-dark border border-brand-border text-slate-200 text-xs font-bold rounded-xl px-3 py-2 focus:outline-none focus:border-brand-yellow">
+                        <option value="all">Toutes urgences</option>
+                        <option value="commando">🔥 Mode Commando (&lt; 2h)</option>
+                        <option value="sos">⚡ SOS Lendemain (3h-5h)</option>
+                        <option value="preventif">📅 Préventif (≥ 24h)</option>
+                    </select>
+
+                    <select id="filter-status" onchange="renderAll()" aria-label="Filtrer par statut" class="bg-brand-dark border border-brand-border text-slate-200 text-xs font-bold rounded-xl px-3 py-2 focus:outline-none focus:border-brand-yellow">
+                        <option value="all">Tous les statuts</option>
+                        <option value="pending">⏳ En attente</option>
+                        <option value="confirmed">✅ Confirmée</option>
+                        <option value="in_progress">🧹 En cours</option>
+                        <option value="completed">🏁 Terminée</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Légende Code Couleur -->
+            <div class="flex flex-wrap items-center gap-4 text-[11px] font-semibold text-slate-400">
+                <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-brand-purple"></span> Mode Commando (+50 %)</span>
+                <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-brand-yellow"></span> SOS Lendemain (+30 %)</span>
+                <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span> Préventif (+0 %)</span>
+                <span class="text-slate-600">|</span>
+                <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-500"></span> Validée / Terminée</span>
+            </div>
+
+            <!-- VUE 1 : CALENDRIER HEBDOMADAIRE (7 Jours) -->
+            <div id="view-week" class="overflow-x-auto pb-2">
+                <div id="week-grid" class="grid grid-cols-1 md:grid-cols-7 gap-3 min-w-[280px] md:min-w-[980px]">
+                    <!-- Colonnes des jours générées en JS -->
+                </div>
+            </div>
+
+            <!-- VUE 2 : CALENDRIER MENSUEL -->
+            <div id="view-month" class="hidden overflow-x-auto pb-2">
+                <div class="min-w-[760px]">
+                    <div class="grid grid-cols-7 gap-2 text-center text-xs font-extrabold uppercase text-slate-400 mb-2">
+                        <div>Lun</div><div>Mar</div><div>Mer</div><div>Jeu</div><div>Ven</div><div class="text-brand-yellow">Sam</div><div class="text-brand-yellow">Dim</div>
+                    </div>
+                    <div id="month-grid" class="grid grid-cols-7 gap-2">
+                        <!-- Jours du mois générés en JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- VUE 3 : LISTE COMPLÈTE DES DEVIS & MISSIONS -->
+            <div id="view-list" class="hidden overflow-x-auto">
+                <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                    <thead>
+                        <tr class="border-b border-brand-border text-slate-400 uppercase text-[11px] font-extrabold">
+                            <th class="py-3 px-3">Date & Créneau</th>
+                            <th class="py-3 px-3">Client & Quartier</th>
+                            <th class="py-3 px-3">Formule & Surface</th>
+                            <th class="py-3 px-3">Options</th>
+                            <th class="py-3 px-3">Total TTC</th>
+                            <th class="py-3 px-3">Statut</th>
+                            <th class="py-3 px-3 text-right">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="list-tbody" class="divide-y divide-brand-border/60">
+                        <!-- Lignes générées en JS -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- MODAL 1 : FICHE COMPLÈTE DE RÉSERVATION / DEVIS -->
+    <div id="detail-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-brand-card border border-brand-border rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl relative my-auto">
+            <button type="button" onclick="closeDetailModal()" aria-label="Fermer la fiche" class="absolute top-5 right-5 w-9 h-9 rounded-xl bg-brand-surface hover:bg-slate-700 text-slate-300 flex items-center justify-center cursor-pointer">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <div id="detail-modal-content">
+                <!-- Contenu injecté dynamiquement -->
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 2 : AJOUT MANUEL RÉSERVATION (APPEL / WHATSAPP) -->
+    <div id="new-booking-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-brand-card border border-brand-border rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl relative my-auto">
+            <button type="button" onclick="closeNewBookingModal()" aria-label="Fermer le formulaire" class="absolute top-5 right-5 w-9 h-9 rounded-xl bg-brand-surface hover:bg-slate-700 text-slate-300 flex items-center justify-center cursor-pointer">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <div class="flex items-center gap-3 mb-6">
+                <div class="w-10 h-10 rounded-xl bg-brand-yellow text-brand-dark flex items-center justify-center font-black text-lg">
+                    <i class="fa-solid fa-phone-plus"></i>
+                </div>
+                <div>
+                    <h2 class="font-display text-xl font-extrabold text-white">Enregistrer un Appel / WhatsApp</h2>
+                    <p class="text-xs text-slate-400">Calcul automatique selon la grille tarifaire ResetClean</p>
+                </div>
+            </div>
+
+            <form id="new-booking-form" onsubmit="submitNewBooking(event)" class="space-y-4 text-xs sm:text-sm">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block font-bold text-slate-300 mb-1">Nom du Client *</label>
+                        <input type="text" id="nb-name" required placeholder="Ex: Lucas Moreau" class="w-full bg-brand-dark border border-brand-border rounded-xl p-3 text-white focus:outline-none focus:border-brand-yellow">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-300 mb-1">Téléphone *</label>
+                        <input type="tel" id="nb-phone" required placeholder="Ex: 06 45 78 12 90" class="w-full bg-brand-dark border border-brand-border rounded-xl p-3 text-white focus:outline-none focus:border-brand-yellow">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="sm:col-span-2">
+                        <label class="block font-bold text-slate-300 mb-1">Adresse complète *</label>
+                        <input type="text" id="nb-address" required placeholder="Ex: 14 Rue de Strasbourg, Nantes" class="w-full bg-brand-dark border border-brand-border rounded-xl p-3 text-white focus:outline-none focus:border-brand-yellow">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-300 mb-1">Secteur Métropole</label>
+                        <select id="nb-district" class="w-full bg-brand-dark border border-brand-border rounded-xl p-3 text-white focus:outline-none focus:border-brand-yellow">
+                            <option value="Nantes Centre">Nantes Centre</option>
+                            <option value="Île de Nantes">Île de Nantes</option>
+                            <option value="Procé / Monselet">Procé / Monselet</option>
+                            <option value="Talensac / Hauts-Pavés">Talensac / Hauts-Pavés</option>
+                            <option value="Rezé">Rezé</option>
+                            <option value="Saint-Herblain">Saint-Herblain</option>
+                            <option value="La Chapelle-sur-Erdre">La Chapelle-sur-Erdre</option>
+                            <option value="Orvault / Carquefou">Orvault / Carquefou</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block font-bold text-slate-300 mb-1">Date d'intervention *</label>
+                        <input type="date" id="nb-date" required value="2026-12-06" class="w-full bg-brand-dark border border-brand-border rounded-xl p-3 text-white focus:outline-none focus:border-brand-yellow">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-300 mb-1">Créneau horaire *</label>
+                        <input type="text" id="nb-time" required placeholder="Ex: 10h00 - 12h00" value="10h00 - 12h00" class="w-full bg-brand-dark border border-brand-border rounded-xl p-3 text-white focus:outline-none focus:border-brand-yellow">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block font-bold text-slate-300 mb-1">Superficie (Tarif Base)</label>
+                        <select id="nb-surface" onchange="recalcModalPrice()" class="w-full bg-brand-dark border border-brand-border rounded-xl p-3 text-white focus:outline-none focus:border-brand-yellow">
+                            <option value="small">&lt; 50 m² — Studio / Petit Appart (60 €)</option>
+                            <option value="medium" selected>50 - 100 m² — Maison / Grand Appart (120 €)</option>
+                            <option value="large">&gt; 100 m² — Grande Maison (200 €)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-300 mb-1">Niveau d'Urgence</label>
+                        <select id="nb-urgency" onchange="recalcModalPrice()" class="w-full bg-brand-dark border border-brand-border rounded-xl p-3 text-white focus:outline-none focus:border-brand-yellow">
+                            <option value="preventif">Préventif ≥ 24h (+0 %)</option>
+                            <option value="sos">SOS Lendemain 3h-5h (+30 %)</option>
+                            <option value="commando">Mode Commando &lt; 2h (+50 %)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Options ResetClean -->
+                <div>
+                    <span class="block font-bold text-slate-300 mb-2">Options Supplémentaires</span>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                        <label class="flex items-center gap-2 bg-brand-dark border border-brand-border p-3 rounded-xl cursor-pointer hover:border-brand-yellow">
+                            <input type="checkbox" id="nb-opt-ext" onchange="recalcModalPrice()" class="accent-brand-yellow w-4 h-4">
+                            <span class="text-xs font-semibold">Extérieur (+15 €)</span>
+                        </label>
+                        <label class="flex items-center gap-2 bg-brand-dark border border-brand-border p-3 rounded-xl cursor-pointer hover:border-brand-yellow">
+                            <input type="checkbox" id="nb-opt-dec" onchange="recalcModalPrice()" class="accent-brand-yellow w-4 h-4">
+                            <span class="text-xs font-semibold">Déchets & Tri (+10 €)</span>
+                        </label>
+                        <label class="flex items-center gap-2 bg-brand-dark border border-brand-border p-3 rounded-xl cursor-pointer hover:border-brand-yellow">
+                            <input type="checkbox" id="nb-opt-vai" onchange="recalcModalPrice()" class="accent-brand-yellow w-4 h-4">
+                            <span class="text-xs font-semibold">Vaisselle (+10 €)</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block font-bold text-slate-300 mb-1">Consignes / Notes Terrain</label>
+                    <textarea id="nb-notes" rows="2" placeholder="Ex: Code portail 4582B, parents rentrent à 14h30, terrasse avec mégots..." class="w-full bg-brand-dark border border-brand-border rounded-xl p-3 text-white focus:outline-none focus:border-brand-yellow"></textarea>
+                </div>
+
+                <!-- Résumé Prix & Bouton Enregistrer -->
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-brand-surface p-4 rounded-2xl border border-brand-border">
+                    <div>
+                        <span class="text-xs text-slate-400 block">Total Devis Calculé TTC</span>
+                        <span id="nb-total-display" class="font-display text-3xl font-extrabold text-brand-yellow">120 €</span>
+                    </div>
+                    <button type="submit" class="bg-brand-yellow hover:bg-yellow-300 text-brand-dark font-black px-6 py-3.5 rounded-xl text-sm transition-all cursor-pointer">
+                        <i class="fa-solid fa-check mr-1.5"></i>Ajouter au Planning
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 bg-emerald-600 text-white font-bold px-5 py-3 rounded-2xl shadow-2xl hidden items-center gap-2.5 text-xs sm:text-sm">
+        <i class="fa-solid fa-circle-check text-base"></i>
+        <span id="toast-msg">Statut mis à jour !</span>
+    </div>
+
+    <script>
+        // --- RÉFÉRENTIELS TARIFAIRES RESETCLEAN ---
+        const SURFACE_MAP = {
+            small: { label: '< 50 m² (Studio / Petit Appart)', short: '< 50 m²', base: 60 },
+            medium: { label: '50 - 100 m² (Maison / Grand Appart)', short: '50-100 m²', base: 120 },
+            large: { label: '> 100 m² (Grande Maison)', short: '> 100 m²', base: 200 }
+        };
+
+        const URGENCY_MAP = {
+            preventif: { label: 'Préventif (≥ 24h)', short: 'Préventif', rate: 0, badge: '+0 %' },
+            sos: { label: 'SOS Lendemain (3h-5h)', short: 'SOS 3-5h', rate: 0.30, badge: '+30 %' },
+            commando: { label: 'Mode Commando (< 2h)', short: 'Commando <2h', rate: 0.50, badge: '+50 %' }
+        };
+
+        const OPTIONS_MAP = {
+            exterieur: { label: 'Nettoyage Extérieur', price: 15 },
+            dechets: { label: 'Gestion des Déchets & Tri', price: 10 },
+            vaisselle: { label: 'Vaisselle & Cuisine Express', price: 10 }
+        };
+
+        const STATUS_MAP = {
+            pending: { label: 'En attente', color: 'bg-amber-500/20 text-amber-300 border-amber-500/40', icon: 'fa-clock' },
+            confirmed: { label: 'Confirmée', color: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40', icon: 'fa-check' },
+            in_progress: { label: 'En cours', color: 'bg-brand-purple/20 text-brand-purple border-brand-purple/40', icon: 'fa-broom' },
+            completed: { label: 'Terminée', color: 'bg-slate-700/60 text-slate-300 border-slate-600', icon: 'fa-flag-checkered' }
+        };
+
+        // --- DONNÉES INITIALES DE DÉMONSTRATION (NANTES MÉTROPOLE) ---
+        let bookings = [
+            {
+                id: 'RC-104',
+                client: 'Enzo Mercier',
+                phone: '06 72 84 19 30',
+                address: '28 Boulevard Gaston Doumergue, Nantes',
+                district: 'Île de Nantes',
+                date: '2026-12-05',
+                time: '18h00 - 19h30',
+                surface: 'medium',
+                urgency: 'commando',
+                options: ['dechets', 'vaisselle'],
+                status: 'pending',
+                countdown: '01h 18m restant',
+                notes: 'URGENT : Anniversaire surprise cet après-midi, les colocataires arrivent à 20h. Beaucoup de gobelets et verres dans le salon.'
+            },
+            {
+                id: 'RC-105',
+                client: 'Chloé Blanchard',
+                phone: '07 81 33 54 12',
+                address: '11 Rue de la Bastille, Nantes',
+                district: 'Talensac / Hauts-Pavés',
+                date: '2026-12-06',
+                time: '09h30 - 11h30',
+                surface: 'small',
+                urgency: 'sos',
+                options: ['vaisselle'],
+                status: 'pending',
+                countdown: 'Demain matin',
+                notes: 'Soirée étudiante ce samedi soir. Besoin d’un passage express dès 9h30 dimanche avant visite propriétaire.'
+            },
+            {
+                id: 'RC-106',
+                client: 'Maxime & Sarah Legrand',
+                phone: '06 19 44 88 05',
+                address: '42 Avenue de l’Eraudière, La Chapelle-sur-Erdre',
+                district: 'La Chapelle-sur-Erdre',
+                date: '2026-12-06',
+                time: '10h30 - 13h30',
+                surface: 'large',
+                urgency: 'preventif',
+                options: ['exterieur', 'dechets', 'vaisselle'],
+                status: 'confirmed',
+                countdown: '',
+                notes: 'Grande maison avec terrasse bois. Environ 35 invités samedi soir, prévoir sacs pour bouteilles en verre.'
+            },
+            {
+                id: 'RC-103',
+                client: 'Théo Vasseur',
+                phone: '06 54 90 21 77',
+                address: '5 Rue Mercoeur, Nantes',
+                district: 'Nantes Centre',
+                date: '2026-12-05',
+                time: '10h00 - 12h00',
+                surface: 'small',
+                urgency: 'sos',
+                options: ['dechets'],
+                status: 'completed',
+                countdown: '',
+                notes: 'Digicode 1984A, 3ème étage sans ascenseur. Sol collant dans le séjour.'
+            },
+            {
+                id: 'RC-107',
+                client: 'Camille Deschamps',
+                phone: '07 60 12 98 44',
+                address: '19 Rue des Trois Moulins, Rezé',
+                district: 'Rezé',
+                date: '2026-12-06',
+                time: '14h00 - 16h30',
+                surface: 'medium',
+                urgency: 'preventif',
+                options: ['exterieur'],
+                status: 'confirmed',
+                countdown: '',
+                notes: 'Nettoyage complet salon + terrasse jardin avant repas de famille dimanche soir.'
+            },
+            {
+                id: 'RC-102',
+                client: 'Hugo Perrot',
+                phone: '06 38 77 41 09',
+                address: '84 Boulevard des Anglais, Nantes',
+                district: 'Procé / Monselet',
+                date: '2026-12-04',
+                time: '11h00 - 13h00',
+                surface: 'medium',
+                urgency: 'preventif',
+                options: ['vaisselle'],
+                status: 'completed',
+                countdown: '',
+                notes: 'Prestation terminée avec succès. Client très satisfait.'
+            }
+        ];
+
+        // --- ÉTAT DE L'INTERFACE ---
+        let currentView = 'week';
+        let weekOffset = 0; // 0 = semaine contenant le samedi 5 décembre 2026 (30 Nov - 6 Déc 2026)
+
+        function calculateBookingPrice(booking) {
+            const base = SURFACE_MAP[booking.surface].base;
+            const urgencyExtra = Math.round(base * URGENCY_MAP[booking.urgency].rate);
+            const optionsTotal = booking.options.reduce((sum, optKey) => sum + (OPTIONS_MAP[optKey]?.price || 0), 0);
+            return {
+                base,
+                urgencyExtra,
+                optionsTotal,
+                total: base + urgencyExtra + optionsTotal
+            };
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-msg').innerText = msg;
+            toast.classList.remove('hidden');
+            toast.classList.add('flex');
+            setTimeout(() => {
+                toast.classList.add('hidden');
+                toast.classList.remove('flex');
+            }, 3000);
+        }
+
+        // --- MISE À JOUR DES KPIs ---
+        function updateKPIs() {
+            let totalCA = 0;
+            let urgentPending = 0;
+            let confirmedCount = 0;
+
+            bookings.forEach(b => {
+                const price = calculateBookingPrice(b).total;
+                totalCA += price;
+                if (b.status === 'pending' && (b.urgency === 'commando' || b.urgency === 'sos')) {
+                    urgentPending++;
+                }
+                if (b.status === 'confirmed' || b.status === 'in_progress' || b.status === 'completed') {
+                    confirmedCount++;
+                }
+            });
+
+            const avgBasket = bookings.length > 0 ? Math.round(totalCA / bookings.length) : 0;
+
+            document.getElementById('kpi-ca').innerText = `${totalCA} €`;
+            document.getElementById('kpi-urgent').innerText = urgentPending;
+            document.getElementById('kpi-confirmed').innerText = confirmedCount;
+            document.getElementById('kpi-avg').innerText = `${avgBasket} €`;
+        }
+
+        // --- RENDU DES ALERTES URGENCE EN ATTENTE ---
+        function renderUrgentAlerts() {
+            const container = document.getElementById('urgent-alerts-grid');
+            const badgeCount = document.getElementById('urgent-badge-count');
+            const pendingList = bookings.filter(b => b.status === 'pending');
+
+            badgeCount.innerText = pendingList.length;
+
+            if (pendingList.length === 0) {
+                container.innerHTML = `
+                    <div class="col-span-full bg-brand-card border border-brand-border rounded-2xl p-5 flex items-center justify-between text-slate-400 text-xs sm:text-sm">
+                        <div class="flex items-center gap-3">
+                            <i class="fa-solid fa-circle-check text-emerald-400 text-xl"></i>
+                            <span>Aucune demande urgente en attente de validation. Tout le planning est à jour !</span>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = pendingList.map(b => {
+                const price = calculateBookingPrice(b);
+                const isCommando = b.urgency === 'commando';
+                const badgeClass = isCommando
+                    ? 'bg-brand-purple/20 text-brand-purple border-brand-purple/50'
+                    : 'bg-brand-yellow/20 text-brand-yellow border-brand-yellow/50';
+
+                const optsLabels = b.options.length > 0
+                    ? b.options.map(k => OPTIONS_MAP[k].label).join(' • ')
+                    : 'Aucune option';
+
+                return `
+                    <div class="urgent-pulse bg-brand-card border-2 border-brand-yellow/60 rounded-2xl p-5 flex flex-col justify-between gap-4">
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-3">
+                                <span class="px-2.5 py-1 rounded-lg border text-[11px] font-black uppercase tracking-wider ${badgeClass}">
+                                    ${isCommando ? '🔥' : '⚡'} ${URGENCY_MAP[b.urgency].label}
+                                </span>
+                                <span class="text-xs font-extrabold text-red-400 bg-red-500/15 px-2.5 py-1 rounded-lg">
+                                    <i class="fa-regular fa-clock mr-1"></i>${b.countdown || b.time}
+                                </span>
+                            </div>
+
+                            <div class="flex items-start justify-between gap-2">
+                                <div>
+                                    <h3 class="font-extrabold text-white text-base">${b.client}</h3>
+                                    <p class="text-xs text-slate-400"><i class="fa-solid fa-location-dot text-brand-yellow mr-1"></i>${b.district} • ${b.date}</p>
+                                </div>
+                                <div class="text-right">
+                                    <span class="font-display text-2xl font-extrabold text-brand-yellow">${price.total} €</span>
+                                    <span class="block text-[10px] text-slate-400">${SURFACE_MAP[b.surface].short}</span>
+                                </div>
+                            </div>
+
+                            <p class="text-xs text-slate-300 mt-3 bg-brand-dark p-2.5 rounded-xl border border-brand-border line-clamp-2">
+                                ${b.notes}
+                            </p>
+                            <p class="text-[11px] text-slate-400 mt-2 font-medium">
+                                <span class="text-slate-300 font-bold">Options :</span> ${optsLabels}
+                            </p>
+                        </div>
+
+                        <div class="grid grid-cols-3 gap-2 pt-2 border-t border-brand-border">
+                            <button type="button" onclick="changeBookingStatus('${b.id}', 'confirmed')" class="col-span-2 bg-emerald-500 hover:bg-emerald-400 text-brand-dark font-black py-2.5 px-3 rounded-xl text-xs transition-all flex items-center justify-center gap-1.5 cursor-pointer">
+                                <i class="fa-solid fa-check"></i>Accepter Mission
+                            </button>
+                            <button type="button" onclick="openDetailModal('${b.id}')" class="bg-brand-surface hover:bg-slate-700 border border-brand-border text-white font-bold py-2.5 px-3 rounded-xl text-xs transition-all cursor-pointer">
+                                Détails
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // --- FILTRAGE DES RÉSERVATIONS ---
+        function getFilteredBookings() {
+            const urgFilter = document.getElementById('filter-urgency').value;
+            const statusFilter = document.getElementById('filter-status').value;
+
+            return bookings.filter(b => {
+                const matchUrg = urgFilter === 'all' || b.urgency === urgFilter;
+                const matchStatus = statusFilter === 'all' || b.status === statusFilter;
+                return matchUrg && matchStatus;
+            });
+        }
+
+        // --- RENDU CALENDRIER HEBDOMADAIRE ---
+        function renderWeekCalendar() {
+            const grid = document.getElementById('week-grid');
+            const filtered = getFilteredBookings();
+
+            // Base : Lundi 30 Novembre 2026
+            const baseMonday = new Date(2026, 10, 30);
+            baseMonday.setDate(baseMonday.getDate() + weekOffset * 7);
+
+            const dayNames = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
+            const monthNames = ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Juin', 'Juil', 'Août', 'Sept', 'Oct', 'Nov', 'Déc'];
+
+            const endSunday = new Date(baseMonday);
+            endSunday.setDate(baseMonday.getDate() + 6);
+
+            document.getElementById('current-period-label').innerText =
+                `${baseMonday.getDate()} ${monthNames[baseMonday.getMonth()]} - ${endSunday.getDate()} ${monthNames[endSunday.getMonth()]}`;
+
+            let html = '';
+            for (let i = 0; i < 7; i++) {
+                const d = new Date(baseMonday);
+                d.setDate(baseMonday.getDate() + i);
+                const yyyy = d.getFullYear();
+                const mm = String(d.getMonth() + 1).padStart(2, '0');
+                const dd = String(d.getDate()).padStart(2, '0');
+                const dateStr = `${yyyy}-${mm}-${dd}`;
+                const isToday = dateStr === '2026-12-05';
+                const isWeekend = i >= 5;
+
+                const dayBookings = filtered.filter(b => b.date === dateStr);
+
+                html += `
+                    <div class="bg-brand-dark border ${isToday ? 'border-brand-yellow' : 'border-brand-border'} rounded-2xl p-3 flex flex-col min-h-[260px]">
+                        <div class="flex items-center justify-between pb-2.5 mb-2.5 border-b border-brand-border">
+                            <div>
+                                <span class="text-xs font-extrabold uppercase ${isWeekend ? 'text-brand-yellow' : 'text-slate-400'}">${dayNames[i]}</span>
+                                <span class="ml-1.5 text-sm font-black text-white">${d.getDate()} ${monthNames[d.getMonth()]}</span>
+                            </div>
+                            ${isToday ? '<span class="px-2 py-0.5 rounded bg-brand-yellow text-brand-dark text-[10px] font-black">AUJ.</span>' : ''}
+                        </div>
+
+                        <div class="space-y-2.5 flex-1">
+                            ${dayBookings.length === 0
+                                ? `<div class="h-full flex items-center justify-center text-[11px] text-slate-600 italic py-8">Aucune mission</div>`
+                                : dayBookings.map(b => {
+                                    const price = calculateBookingPrice(b).total;
+                                    let borderAccent = 'border-l-sky-400';
+                                    if (b.urgency === 'commando') borderAccent = 'border-l-brand-purple';
+                                    if (b.urgency === 'sos') borderAccent = 'border-l-brand-yellow';
+
+                                    const st = STATUS_MAP[b.status];
+
+                                    return `
+                                        <button type="button" onclick="openDetailModal('${b.id}')" class="w-full text-left bg-brand-card hover:bg-brand-surface border border-brand-border border-l-4 ${borderAccent} p-2.5 rounded-xl transition-all shadow-sm cursor-pointer group">
+                                            <div class="flex items-center justify-between text-[10px] font-bold text-slate-400 mb-1">
+                                                <span><i class="fa-regular fa-clock mr-1 text-brand-yellow"></i>${b.time.split(' - ')[0]}</span>
+                                                <span class="font-black text-white">${price} €</span>
+                                            </div>
+                                            <div class="font-extrabold text-xs text-white group-hover:text-brand-yellow truncate">${b.client}</div>
+                                            <div class="text-[10px] text-slate-400 truncate mt-0.5">${b.district} • ${SURFACE_MAP[b.surface].short}</div>
+                                            <div class="mt-2 flex items-center justify-between">
+                                                <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded border text-[9px] font-bold ${st.color}">
+                                                    <i class="fa-solid ${st.icon}"></i>${st.label}
+                                                </span>
+                                            </div>
+                                        </button>
+                                    `;
+                                }).join('')
+                            }
+                        </div>
+                    </div>
+                `;
+            }
+
+            grid.innerHTML = html;
+        }
+
+        // --- RENDU CALENDRIER MENSUEL (DÉCEMBRE 2026) ---
+        function renderMonthCalendar() {
+            const grid = document.getElementById('month-grid');
+            const filtered = getFilteredBookings();
+            // Décembre 2026 commence un Mardi (1er déc = Mardi -> 1 case vide Lundi 30 nov)
+            let cells = '';
+            cells += `<div class="bg-brand-dark/40 border border-brand-border/40 rounded-xl p-2 min-h-[95px] text-slate-600 text-xs">30 Nov</div>`;
+
+            for (let day = 1; day <= 31; day++) {
+                const dd = String(day).padStart(2, '0');
+                const dateStr = `2026-12-${dd}`;
+                const dayBookings = filtered.filter(b => b.date === dateStr);
+                const isToday = day === 5;
+
+                cells += `
+                    <div class="bg-brand-dark border ${isToday ? 'border-brand-yellow' : 'border-brand-border'} rounded-xl p-2 min-h-[95px] flex flex-col justify-between">
+                        <div class="flex items-center justify-between text-xs font-bold ${isToday ? 'text-brand-yellow' : 'text-slate-400'}">
+                            <span>${day}</span>
+                            ${dayBookings.length > 0 ? `<span class="text-[10px] bg-brand-surface px-1.5 rounded text-white">${dayBookings.length}</span>` : ''}
+                        </div>
+                        <div class="space-y-1 mt-1.5">
+                            ${dayBookings.map(b => {
+                                const price = calculateBookingPrice(b).total;
+                                const bgTag = b.urgency === 'commando'
+                                    ? 'bg-brand-purple/25 text-brand-purple'
+                                    : b.urgency === 'sos'
+                                        ? 'bg-brand-yellow/25 text-brand-yellow'
+                                        : 'bg-sky-500/20 text-sky-300';
+                                return `
+                                    <button type="button" onclick="openDetailModal('${b.id}')" class="w-full text-left px-1.5 py-1 rounded text-[10px] font-bold truncate ${bgTag} hover:brightness-110 cursor-pointer">
+                                        ${b.time.split(' - ')[0]} ${b.client.split(' ')[0]} (${price}€)
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                `;
+            }
+            grid.innerHTML = cells;
+        }
+
+        // --- RENDU VUE LISTE COMPLÈTE DES DEVIS ---
+        function renderListTable() {
+            const tbody = document.getElementById('list-tbody');
+            const filtered = getFilteredBookings();
+
+            tbody.innerHTML = filtered.map(b => {
+                const price = calculateBookingPrice(b);
+                const st = STATUS_MAP[b.status];
+                const optsText = b.options.length > 0
+                    ? b.options.map(k => OPTIONS_MAP[k].label).join(', ')
+                    : '—';
+
+                return `
+                    <tr class="hover:bg-brand-surface/60 transition-colors">
+                        <td class="py-3.5 px-3 whitespace-nowrap">
+                            <div class="font-bold text-white">${b.date}</div>
+                            <div class="text-xs text-slate-400">${b.time}</div>
+                        </td>
+                        <td class="py-3.5 px-3">
+                            <div class="font-extrabold text-white">${b.client}</div>
+                            <div class="text-xs text-slate-400">${b.district} • ${b.phone}</div>
+                        </td>
+                        <td class="py-3.5 px-3">
+                            <div class="font-bold text-slate-200">${SURFACE_MAP[b.surface].short}</div>
+                            <div class="text-xs font-semibold ${b.urgency === 'commando' ? 'text-brand-purple' : b.urgency === 'sos' ? 'text-brand-yellow' : 'text-sky-400'}">
+                                ${URGENCY_MAP[b.urgency].label}
+                            </div>
+                        </td>
+                        <td class="py-3.5 px-3 text-xs text-slate-300 max-w-[200px] truncate">${optsText}</td>
+                        <td class="py-3.5 px-3 font-display font-extrabold text-brand-yellow text-base whitespace-nowrap">${price.total} €</td>
+                        <td class="py-3.5 px-3 whitespace-nowrap">
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-xs font-bold ${st.color}">
+                                <i class="fa-solid ${st.icon}"></i>${st.label}
+                            </span>
+                        </td>
+                        <td class="py-3.5 px-3 text-right whitespace-nowrap">
+                            <button type="button" onclick="openDetailModal('${b.id}')" class="px-3 py-1.5 rounded-lg bg-brand-surface hover:bg-brand-yellow hover:text-brand-dark border border-brand-border text-xs font-bold transition-all cursor-pointer">
+                                Ouvrir Fiche
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // --- NAVIGATION ENTRE VUES ---
+        function switchView(viewName) {
+            currentView = viewName;
+            ['week', 'month', 'list'].forEach(v => {
+                document.getElementById(`view-${v}`).classList.add('hidden');
+                const btn = document.getElementById(`btn-view-${v}`);
+                btn.classList.remove('bg-brand-yellow', 'text-brand-dark', 'font-extrabold');
+                btn.classList.add('text-slate-400', 'font-bold');
+            });
+
+            document.getElementById(`view-${viewName}`).classList.remove('hidden');
+            const activeBtn = document.getElementById(`btn-view-${viewName}`);
+            activeBtn.classList.remove('text-slate-400', 'font-bold');
+            activeBtn.classList.add('bg-brand-yellow', 'text-brand-dark', 'font-extrabold');
+
+            if (viewName === 'month') {
+                document.getElementById('current-period-label').innerText = 'Décembre 2026';
+            } else {
+                renderWeekCalendar();
+            }
+        }
+
+        function shiftPeriod(delta) {
+            if (currentView === 'week') {
+                weekOffset += delta;
+                renderWeekCalendar();
+            }
+        }
+
+        // --- FICHE DÉTAILLÉE D'UN CLIENT / DEVIS ---
+        function openDetailModal(bookingId) {
+            const b = bookings.find(item => item.id === bookingId);
+            if (!b) return;
+
+            const price = calculateBookingPrice(b);
+            const st = STATUS_MAP[b.status];
+
+            const optionsRows = b.options.length > 0
+                ? b.options.map(k => `
+                    <div class="flex justify-between text-xs text-slate-300">
+                        <span>• ${OPTIONS_MAP[k].label}</span>
+                        <span class="font-bold text-white">+ ${OPTIONS_MAP[k].price} €</span>
+                    </div>
+                `).join('')
+                : `<div class="text-xs text-slate-500 italic">Aucune option supplémentaire demandée</div>`;
+
+            const whatsappLink = `https://wa.me/33${b.phone.replace(/\s+/g, '').substring(1)}?text=${encodeURIComponent(`Bonjour ${b.client}, c'est l'équipe ResetClean Nantes ! Nous confirmons votre intervention (${b.date} à ${b.time}) pour un montant de ${price.total} € TTC.`)}`;
+
+            document.getElementById('detail-modal-content').innerHTML = `
+                <div class="flex flex-wrap items-center gap-2 mb-3">
+                    <span class="text-xs font-mono font-bold text-slate-400 bg-brand-dark px-2.5 py-1 rounded-lg border border-brand-border">${b.id}</span>
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-xs font-bold ${st.color}">
+                        <i class="fa-solid ${st.icon}"></i>${st.label}
+                    </span>
+                    <span class="px-2.5 py-1 rounded-lg bg-brand-purple/20 text-brand-purple text-xs font-extrabold">
+                        ${URGENCY_MAP[b.urgency].label}
+                    </span>
+                </div>
+
+                <h2 class="font-display text-2xl font-extrabold text-white">${b.client}</h2>
+                <p class="text-sm text-slate-300 mt-1"><i class="fa-solid fa-location-dot text-brand-yellow mr-1.5"></i>${b.address} (<strong class="text-white">${b.district}</strong>)</p>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 my-5">
+                    <a href="tel:${b.phone.replace(/\s+/g, '')}" class="bg-brand-surface hover:bg-slate-800 border border-brand-border p-3.5 rounded-2xl flex items-center gap-3 transition-all">
+                        <div class="w-9 h-9 rounded-xl bg-brand-yellow/15 text-brand-yellow flex items-center justify-center"><i class="fa-solid fa-phone"></i></div>
+                        <div>
+                            <span class="text-[11px] text-slate-400 block">Appeler le client</span>
+                            <span class="font-extrabold text-sm text-white">${b.phone}</span>
+                        </div>
+                    </a>
+                    <a href="${whatsappLink}" target="_blank" rel="noopener noreferrer" class="bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 p-3.5 rounded-2xl flex items-center gap-3 transition-all">
+                        <div class="w-9 h-9 rounded-xl bg-emerald-500 text-brand-dark flex items-center justify-center"><i class="fa-brands fa-whatsapp text-lg"></i></div>
+                        <div>
+                            <span class="text-[11px] text-emerald-300 block">Confirmer par message</span>
+                            <span class="font-extrabold text-sm text-white">Ouvrir WhatsApp</span>
+                        </div>
+                    </a>
+                </div>
+
+                <div class="bg-brand-dark border border-brand-border rounded-2xl p-4 space-y-2.5 mb-5">
+                    <div class="flex justify-between text-xs font-bold text-slate-400 border-b border-brand-border pb-2">
+                        <span>Créneau : <strong class="text-white">${b.date} • ${b.time}</strong></span>
+                        <span>Surface : <strong class="text-white">${SURFACE_MAP[b.surface].short}</strong></span>
+                    </div>
+                    <div class="flex justify-between text-xs text-slate-300">
+                        <span>Forfait de base (${SURFACE_MAP[b.surface].label})</span>
+                        <span class="font-bold text-white">${price.base} €</span>
+                    </div>
+                    <div class="flex justify-between text-xs text-slate-300">
+                        <span>Majoration urgence (${URGENCY_MAP[b.urgency].badge})</span>
+                        <span class="font-bold text-brand-purple">+ ${price.urgencyExtra} €</span>
+                    </div>
+                    ${optionsRows}
+                    <div class="flex justify-between items-center pt-2.5 border-t border-brand-border">
+                        <span class="text-xs font-extrabold uppercase text-slate-400">Total Devis TTC</span>
+                        <span class="font-display text-2xl font-extrabold text-brand-yellow">${price.total} €</span>
+                    </div>
+                </div>
+
+                <div class="mb-6">
+                    <span class="text-xs font-extrabold uppercase text-slate-400 block mb-1.5">Notes & Consignes Client</span>
+                    <div class="bg-brand-surface border border-brand-border rounded-xl p-3.5 text-xs sm:text-sm text-slate-200 leading-relaxed">
+                        ${b.notes || 'Aucune note particulière.'}
+                    </div>
+                </div>
+
+                <!-- Changement de statut en direct -->
+                <div>
+                    <span class="text-xs font-extrabold uppercase text-slate-400 block mb-2">Mettre à jour le statut de la mission</span>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                        <button type="button" onclick="changeBookingStatus('${b.id}', 'pending')" class="py-2.5 px-3 rounded-xl border text-xs font-bold transition-all cursor-pointer ${b.status === 'pending' ? 'bg-amber-500 text-brand-dark border-amber-400 font-black' : 'bg-brand-dark border-brand-border text-slate-300 hover:border-amber-400'}">
+                            ⏳ En attente
+                        </button>
+                        <button type="button" onclick="changeBookingStatus('${b.id}', 'confirmed')" class="py-2.5 px-3 rounded-xl border text-xs font-bold transition-all cursor-pointer ${b.status === 'confirmed' ? 'bg-emerald-500 text-brand-dark border-emerald-400 font-black' : 'bg-brand-dark border-brand-border text-slate-300 hover:border-emerald-400'}">
+                            ✅ Confirmée
+                        </button>
+                        <button type="button" onclick="changeBookingStatus('${b.id}', 'in_progress')" class="py-2.5 px-3 rounded-xl border text-xs font-bold transition-all cursor-pointer ${b.status === 'in_progress' ? 'bg-brand-purple text-white border-purple-400 font-black' : 'bg-brand-dark border-brand-border text-slate-300 hover:border-brand-purple'}">
+                            🧹 En cours
+                        </button>
+                        <button type="button" onclick="changeBookingStatus('${b.id}', 'completed')" class="py-2.5 px-3 rounded-xl border text-xs font-bold transition-all cursor-pointer ${b.status === 'completed' ? 'bg-slate-200 text-brand-dark border-white font-black' : 'bg-brand-dark border-brand-border text-slate-300 hover:border-slate-400'}">
+                            🏁 Terminée
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            const modal = document.getElementById('detail-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeDetailModal() {
+            const modal = document.getElementById('detail-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function changeBookingStatus(bookingId, newStatus) {
+            const idx = bookings.findIndex(b => b.id === bookingId);
+            if (idx === -1) return;
+            bookings[idx].status = newStatus;
+            renderAll();
+            if (!document.getElementById('detail-modal').classList.contains('hidden')) {
+                openDetailModal(bookingId);
+            }
+            showToast(`Statut passé à : ${STATUS_MAP[newStatus].label}`);
+        }
+
+        // --- MODAL NOUVELLE RÉSERVATION MANUELLE ---
+        function openNewBookingModal() {
+            recalcModalPrice();
+            const modal = document.getElementById('new-booking-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeNewBookingModal() {
+            const modal = document.getElementById('new-booking-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function recalcModalPrice() {
+            const surface = document.getElementById('nb-surface').value;
+            const urgency = document.getElementById('nb-urgency').value;
+            const opts = [];
+            if (document.getElementById('nb-opt-ext').checked) opts.push('exterieur');
+            if (document.getElementById('nb-opt-dec').checked) opts.push('dechets');
+            if (document.getElementById('nb-opt-vai').checked) opts.push('vaisselle');
+
+            const calc = calculateBookingPrice({ surface, urgency, options: opts });
+            document.getElementById('nb-total-display').innerText = `${calc.total} €`;
+        }
+
+        function submitNewBooking(e) {
+            e.preventDefault();
+            const opts = [];
+            if (document.getElementById('nb-opt-ext').checked) opts.push('exterieur');
+            if (document.getElementById('nb-opt-dec').checked) opts.push('dechets');
+            if (document.getElementById('nb-opt-vai').checked) opts.push('vaisselle');
+
+            const urgency = document.getElementById('nb-urgency').value;
+            const newId = `RC-${108 + bookings.length}`;
+
+            const newItem = {
+                id: newId,
+                client: document.getElementById('nb-name').value.trim(),
+                phone: document.getElementById('nb-phone').value.trim(),
+                address: document.getElementById('nb-address').value.trim(),
+                district: document.getElementById('nb-district').value,
+                date: document.getElementById('nb-date').value,
+                time: document.getElementById('nb-time').value.trim(),
+                surface: document.getElementById('nb-surface').value,
+                urgency: urgency,
+                options: opts,
+                status: urgency === 'commando' ? 'pending' : 'confirmed',
+                countdown: urgency === 'commando' ? 'Départ immédiat' : '',
+                notes: document.getElementById('nb-notes').value.trim()
+            };
+
+            bookings.unshift(newItem);
+            document.getElementById('new-booking-form').reset();
+            closeNewBookingModal();
+            renderAll();
+            showToast(`Intervention ${newId} ajoutée au planning !`);
+        }
+
+        // --- RENDU GLOBAL ---
+        function renderAll() {
+            updateKPIs();
+            renderUrgentAlerts();
+            renderWeekCalendar();
+            renderMonthCalendar();
+            renderListTable();
+        }
+
+        // Initialisation
+        renderAll();
+    </script>
+</body>
+</html>
